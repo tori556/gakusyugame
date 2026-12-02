@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Cpolygon points='32,8 39,24 56,26 43,38 47,55 32,46 17,55 21,38 8,26 25,24' fill='%23fde047'/%3E%3C/svg%3E">
+  <title>星渡りの系譜 ～知恵を継ぐ三代の旅路～ 完全オリジナル版 v6</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<noscript>
+  <div class="noscript-box">
+    <strong>⚠ ゲームを表示するには「ブラウザ」で開いてください</strong><br>
+    現在、JavaScriptが無効なプレビュー画面（LINE・Googleドライブ・メールアプリ内の簡易表示など）で開かれている可能性があります。<br>
+    ・iPhone / iPad：右上の共有ボタン等から <strong>「Safariで開く」</strong> を選択<br>
+    ・Android：右上の「︙」メニューから <strong>「Chromeで開く」</strong> を選択<br>
+    ・PC / Chromebook：ZIPを解凍してから Chrome / Edge / Safari / Firefox で開いてください。
+  </div>
+</noscript>
+<div id="err-banner"></div>
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-title">星渡りの系譜 ～知恵を継ぐ三代の旅路～ DX</div>
+    <div class="topbar-controls">
+      <button type="button" id="btn-diff" class="top-btn diff-normal">難:ふつう</button>
+      <button type="button" id="btn-speed" class="top-btn">速度:1x</button>
+      <button type="button" id="btn-sound" class="top-btn active">音:ON</button>
+      <button type="button" id="btn-pad" class="top-btn active">パッド:ON</button>
+      <button type="button" id="btn-exit" class="top-btn exit-btn hidden">終了</button>
+    </div>
+  </header>
+
+  <div class="hud-bar">
+    <span id="hud-loc" class="hud-loc">タイトル画面</span>
+    <span id="hud-stat" class="hud-stat">★0/1027</span>
+  </div>
+
+  <main class="stage-wrap">
+    <canvas id="game-canvas" width="320" height="240"></canvas>
+    <div id="toast"></div>
+
+    <!-- Title Screen -->
+    <div id="title-overlay">
+      <div class="title-badge">ORIGINAL UNIVERSAL EDITION v6 : 権利クリア・全ブラウザ対応版</div>
+      <h1 class="title-main">星渡りの系譜</h1>
+      <p class="title-sub">～知恵を継ぐ三代の旅路～</p>
+      <div class="rpg-win title-menu">
+        <button type="button" id="btn-new-game" class="title-btn selected">▶ はじめから</button>
+        <button type="button" id="btn-continue" class="title-btn" disabled>▶ つづきから（最大40件）</button>
+        <button type="button" id="btn-title-ency" class="title-btn">▶ 知恵の図鑑（1,027件）</button>
+      </div>
+      <div class="title-note">
+        審議まとめ対応・全1,027単元（情報・技術科／小・情報新設）｜モンスター38種<br>
+        主人公名前設定＆途中変更・セーブ40件（2つ前履歴＆削除）・難易度4段階・実績20種<br>
+        スマホ：下のパッド ／ PC：矢印キー・Z/Enter・X・M
+      </div>
+    </div>
+
+    <!-- Command Battle Overlay -->
+    <div id="battle-overlay">
+      <div id="battle-party-row" class="battle-party-row"></div>
+
+      <div class="battle-arena">
+        <div id="enemy-info-pill" class="enemy-info-pill"></div>
+        <div class="enemy-hp-track"><div id="enemy-hp-fill" class="enemy-hp-fill" style="width:100%;"></div></div>
+        <canvas id="enemy-canvas" width="32" height="32"></canvas>
+      </div>
+
+      <div class="battle-bottom">
+        <div id="battle-log" class="rpg-win battle-log"></div>
+        <div id="battle-subpanel" class="rpg-win battle-subpanel"></div>
+        <div id="battle-cmd-grid" class="rpg-win battle-cmd-grid"></div>
+      </div>
+    </div>
+
+    <!-- Ending Overlay -->
+    <div id="ending-overlay"></div>
+
+    <!-- Choice Window -->
+    <div id="choice-box" class="rpg-win"></div>
+
+    <!-- Dialogue Window -->
+    <div id="dialogue-box" class="rpg-win">
+      <div id="dlg-speaker" class="dlg-speaker"></div>
+      <div id="dlg-text" class="dlg-text"></div>
+      <div id="dlg-next" class="dlg-next">▼</div>
+    </div>
+
+    <!-- Generic Modal Overlay (Hero Name / 40-Slot Save / Exit Confirm / Delete Confirm) -->
+    <div id="modal-overlay" class="rpg-win"></div>
+
+    <!-- Difficulty Mode Selection Overlay -->
+    <div id="diff-overlay" class="rpg-win"></div>
+
+    <!-- Menu & Encyclopedia Overlay -->
+    <div id="menu-overlay" class="rpg-win">
+      <div class="menu-head">
+        <h2 id="menu-title">メニュー</h2>
+        <button type="button" id="menu-close-btn" class="menu-close">✕ とじる</button>
+      </div>
+      <div id="menu-tabs" class="menu-tabs"></div>
+      <div id="menu-body" class="menu-body"></div>
+    </div>
+  </main>
+
+  <footer id="gamepad">
+    <div class="dpad">
+      <div></div>
+      <button type="button" class="dpad-btn" data-dir="up">▲</button>
+      <div></div>
+      <button type="button" class="dpad-btn" data-dir="left">◀</button>
+      <div class="dpad-center"></div>
+      <button type="button" class="dpad-btn" data-dir="right">▶</button>
+      <div></div>
+      <button type="button" class="dpad-btn" data-dir="down">▼</button>
+      <div></div>
+    </div>
+
+    <div class="pad-mid">
+      <button type="button" id="pad-menu" class="mid-btn">MENU</button>
+    </div>
+
+    <div class="ab-wrap">
+      <button type="button" id="pad-b" class="ab-btn btn-b"><span>B</span><small>もどる</small></button>
+      <button type="button" id="pad-a" class="ab-btn btn-a"><span>A</span><small>はなす</small></button>
+    </div>
+  </footer>
+</div>
+
+<script>
+window.onerror = function(msg, src, line) {
+  var b = document.getElementById("err-banner");
+  if (b) {
+    b.style.display = "block";
+    b.textContent = "エラーが発生しました: " + msg + " (line " + line + ")";
+  }
+};
+</script>
+
+  <script src="js/01_curriculum_db.js"></script>
+  <script src="js/02_audio.js"></script>
+  <script src="js/03_sprites.js"></script>
+  <script src="js/04_maps_p1.js"></script>
+  <script src="js/05_state.js"></script>
+  <script src="js/06_ui.js"></script>
+  <script src="js/07_engine.js"></script>
+  <script src="js/08_monsters.js"></script>
+  <script src="js/09_battle.js"></script>
+  <script src="js/10_maps_p2.js"></script>
+  <script src="js/11_shops_events.js"></script>
+  <script src="js/12_maps_p3.js"></script>
+  <script src="js/13_part3_ending.js"></script>
+  <script src="js/14_maps_p5_hidden.js"></script>
+  <script src="js/15_achievements_arena.js"></script>
+</body>
+</html>
